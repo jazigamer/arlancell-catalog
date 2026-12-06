@@ -119,6 +119,7 @@ html{-webkit-text-size-adjust:100%}img,video{max-width:100%}body{overflow-x:hidd
 @media(max-width:340px){.cb h3{font-size:13px}.pr{font-size:15px}.top .fc{display:none}.hero h1{font-size:30px}}
 @media(max-height:480px) and (orientation:landscape){.gm{height:min(300px,70vh)}.hero{min-height:280px}}
 
+.rw{display:flex;gap:8px}.rw input{flex:1;min-width:0}.rw select{flex:0 0 92px}
 /* ---- responsivo admin ---- */
 .row img,.row .nt{width:40px;height:72px}
 .md .hd{position:sticky;top:-18px;z-index:2;background:#11100f;margin-top:-18px;padding-top:18px}
@@ -136,7 +137,7 @@ let admin=false,art=null,dirty=false,view='public',F={q:'',marca:'',cond:'',sort
 const $=s=>document.querySelector(s);
 const brl=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(+v||0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function h(t,p,...c){const e=document.createElement(t);for(const k in p||{}){if(k==='class')e.className=p[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),p[k]);else e.setAttribute(k,p[k])}for(const x of c.flat())if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x));return e}
+function h(t,p,...c){const e=document.createElement(t);for(const k in p||{}){if(k==='class')e.className=p[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),p[k]);else e.setAttribute(k,p[k])}for(const x of c.flat(Infinity))if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x));return e}
 function modal(title,body){const ov=h('div',{class:'ov'});const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.append(h('div',{class:'md'},h('div',{class:'hd'},h('h2',{},title),h('button',{class:'btn s',onclick:close},'Fechar')),body));document.body.append(ov);return close}
 function waLink(it){const n=(D.cfg.whats||'').replace(/\D/g,'');if(!n)return null;const t='Olá! Tenho interesse no '+it.marca+' '+it.modelo+' '+(it.arm||'')+' ('+brl(it.preco)+') do catálogo da '+D.cfg.nome+'.';return'https://wa.me/'+(n.length<=11?'55'+n:n)+'?text='+encodeURIComponent(t)}
 let pg=null;
@@ -175,7 +176,7 @@ marcas.length>1&&h('div',{},h('div',{class:'sec'},h('h2',{},'Encontre sua marca'
 its.some(i=>i.dest)&&h('div',{},h('div',{class:'sec'},h('h2',{},'Ofertas em destaque')),h('div',{class:'grid'},its.filter(i=>i.dest).slice(0,4).map(card))),
 h('div',{class:'sec'},h('h2',{},'Vitrine Arlancell')),
 h('div',{class:'bar'},h('input',{type:'search',placeholder:'Buscar modelo, marca, cor…',value:F.q,oninput:e=>{F.q=e.target.value;draw()}}),sel('cond',[['','Todas condições'],['Novo','Novo'],['Seminovo','Seminovo'],['Usado','Usado']]),sel('sort',[['new','Destaques'],['asc','Menor preço'],['desc','Maior preço']])),chips,grid)}
-const FIELDS=[['marca','Marca (ex: Apple)','text'],['modelo','Modelo (ex: iPhone 13)','text'],['arm','Armazenamento','text'],['cor','Cor','text'],['cond','Condição','sel'],['preco','Preço (R$)','number'],['parc','Parcelamento (ex: 12x de R$ 250)','text'],['garantia','Garantia','text'],['bateria','Saúde da bateria (%)','number'],['de','Preço antigo "de" (opcional)','number']];
+const FIELDS=[['marca','Marca','brand'],['modelo','Modelo (ex: iPhone 13)','text'],['arm','Armazenamento (GB ou TB)','stor'],['cor','Cor','text'],['cond','Condição','sel'],['preco','Preço (R$)','number'],['parc','Parcelamento (ex: 12x de R$ 250)','text'],['garantia','Garantia','text'],['bateria','Saúde da bateria (%)','number'],['de','Preço antigo "de" (opcional)','number']];
 async function shrink(f){
 const u=URL.createObjectURL(f),i=new Image();i.src=u;await i.decode();
 const ratio=9/16,ir=i.width/i.height;let sx=0,sy=0,sw=i.width,sh=i.height;
@@ -225,7 +226,7 @@ const x=it?JSON.parse(JSON.stringify(it)):{id:'i'+Date.now(),marca:'',modelo:'',
 if(!Array.isArray(x.fotos))x.fotos=[];const inp={},ph=h('div',{class:'ph'}),er=h('div',{class:'msg'}),vp=h('div',{});
 const dp=()=>{ph.replaceChildren(...x.fotos.map((s,i)=>h('div',{class:'th'},h('img',{src:s}),h('button',{onclick:()=>{x.fotos.splice(i,1);dp()}},'×'))));vp.replaceChildren();if(x.video){const v=h('video',{class:'vpreview',controls:'',playsinline:'',src:x.video});vp.append(v,h('button',{class:'btn s d',onclick:()=>{x.video='';x.videoType='';dp()}},'Remover vídeo'))}};
 dp();
-const fs=FIELDS.map(f=>{let e;if(f[2]==='sel'){e=h('select',{},['Novo','Seminovo','Usado'].map(o=>h('option',{value:o},o)));e.value=x.cond}else{e=h('input',{type:f[2],value:x[f[0]],step:'any',inputmode:f[2]==='number'?'decimal':'text'})}inp[f[0]]=e;return h('label',{},f[1],e)});
+const fs=FIELDS.map(f=>{let e,p;if(f[2]==='brand'){const B=['Apple','Samsung','Motorola','Xiaomi','Realme','Infinix','Poco','LG','Asus','Nokia'];const sl=h('select',{},[['','Selecione a marca'],...B.map(b=>[b,b]),['Outra','Outra marca…']].map(o=>h('option',{value:o[0]},o[1])));const ot=h('input',{type:'text',placeholder:'Digite a marca'});const k=!x.marca||B.includes(x.marca);sl.value=k?(x.marca||''):'Outra';ot.value=k?'':x.marca;const sy=()=>{ot.style.display=sl.value==='Outra'?'':'none'};sl.addEventListener('change',sy);sy();e=h('div',{style:'display:grid;gap:8px'},sl,ot);p={get value(){return sl.value==='Outra'?ot.value:sl.value}}}else if(f[2]==='stor'){const m=String(x.arm||'').match(/([\d.,]+)\s*(GB|TB)?/i);const nm=h('input',{type:'number',min:'1',step:'any',inputmode:'numeric',placeholder:'ex: 128, 256, 512',value:m?m[1].replace(',','.'):''});const un=h('select',{},['GB','TB'].map(o=>h('option',{value:o},o)));un.value=m&&m[2]?m[2].toUpperCase():'GB';e=h('div',{class:'rw'},nm,un);p={get value(){const n=nm.value.trim();return n?n+' '+un.value:''}}}else if(f[2]==='sel'){e=h('select',{},['Novo','Seminovo','Usado'].map(o=>h('option',{value:o},o)));e.value=x.cond}else{e=h('input',{type:f[2],value:x[f[0]],step:'any',inputmode:f[2]==='number'?'decimal':'text'})}inp[f[0]]=p||e;return h('label',{},f[1],e)});
 const ds=h('textarea',{rows:'4',placeholder:'Descrição personalizada: estado, acessórios, detalhes…'});ds.value=x.desc;
 const up=h('input',{type:'file',accept:'image/*',multiple:'multiple',onchange:async e=>{er.textContent='Otimizando fotos em 9:16…';for(const f of [...e.target.files]){if(x.fotos.length>=6)break;try{x.fotos.push(await shrink(f))}catch(_){}}er.textContent='Fotos prontas!';dp();up.value=''}});
 const photoBtn=h('button',{class:'btn p',onclick:()=>captureMedia('photo',x,dp,er)},'📷 Tirar foto agora');
